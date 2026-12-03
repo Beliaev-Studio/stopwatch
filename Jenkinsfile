@@ -10,7 +10,8 @@
 
 // Runs build and deployment commands with Node.js, PHP, Composer and SSH.
 def insideCi(Closure body) {
-  docker.image('cimmwolf/vistro:3').inside('-u root:root') {
+  def image = sh(returnStdout: true, script: 'docker build --quiet ci').trim()
+  docker.image(image).inside('-u root:root') {
     try {
       body()
     } finally {
@@ -159,6 +160,8 @@ pipeline {
           currentBuild.description = "Сборка #${sourceBuild} · ${env.SOURCE_COMMIT.take(8)}"
           // Use the deploy script and CI image belonging to the selected artifact.
           sh 'git checkout --detach "$SOURCE_COMMIT"'
+          // Older release archives predate the project's build image.
+          sh 'if [ ! -f ci/Dockerfile ]; then git restore --source="$GIT_COMMIT" --worktree -- ci/Dockerfile; fi'
           sh 'git restore --source="$GIT_COMMIT" --worktree -- deploy.known_hosts'
         }
         lock('stopwatch-deploy') {
