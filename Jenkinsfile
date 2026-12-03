@@ -66,7 +66,7 @@ pipeline {
   }
   environment {
     // vistro-26 (Hosts/Vistro/bootstrap.sh), shared with CRM_GF, BPM and DSystem.
-    DEPLOY_HOST             = 'deploy@45.66.118.106'
+    DEPLOY_HOST             = 'deploy@78.155.197.111'
     SSH_CREDENTIALS         = 'c98cafdc-9af0-4637-b970-6cc7f2305852'
     GITHUB_CREDENTIALS      = '41394514-a0a8-4ddb-a12c-b85aff8a2777'
     LIVE_RELEASE            = '/var/www/production/stopwatch.vistro.ru/current'
