@@ -68,8 +68,6 @@ pipeline {
     // vistro-26 (Hosts/Vistro/bootstrap.sh), shared with CRM_GF, BPM and DSystem.
     DEPLOY_HOST             = 'deploy@45.66.118.106'
     SSH_CREDENTIALS         = 'c98cafdc-9af0-4637-b970-6cc7f2305852'
-    // Secret file with the known_hosts line of the server's ED25519 key.
-    KNOWN_HOSTS_CREDENTIALS = 'dsystem-known-hosts'
     GITHUB_CREDENTIALS      = '41394514-a0a8-4ddb-a12c-b85aff8a2777'
     LIVE_RELEASE            = '/var/www/production/stopwatch.vistro.ru/current'
     ARTIFACT                = 'stopwatch.vistro.ru.tar.gz'
@@ -161,6 +159,7 @@ pipeline {
           currentBuild.description = "Сборка #${sourceBuild} · ${env.SOURCE_COMMIT.take(8)}"
           // Use the deploy script and CI image belonging to the selected artifact.
           sh 'git checkout --detach "$SOURCE_COMMIT"'
+          sh 'git restore --source="$GIT_COMMIT" --worktree -- deploy.known_hosts'
         }
         lock('stopwatch-deploy') {
           script {
@@ -171,7 +170,7 @@ pipeline {
             withEnv(["RELEASE_ID=${releaseId}"]) {
               insideCi {
                 sshagent(credentials: [env.SSH_CREDENTIALS]) {
-                  withCredentials([file(credentialsId: env.KNOWN_HOSTS_CREDENTIALS, variable: 'KNOWN_HOSTS')]) {
+                  withEnv(["KNOWN_HOSTS=${env.WORKSPACE}/deploy.known_hosts"]) {
                     deploySelectedArtifact()
                   }
                 }
